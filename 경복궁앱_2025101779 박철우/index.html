@@ -1,0 +1,724 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="경복궁의 역사와 건축을 사진, 영상, 음악으로 둘러보세요.">
+  <meta name="theme-color" content="#102f2b">
+  <title>경복궁 문화유산 탐방</title>
+  <link rel="stylesheet" href="vendor/jquery.mobile-1.4.5.min.css">
+  <script src="vendor/jquery-1.11.1.min.js"></script>
+  <script>
+    if (window.location.protocol === "file:") {
+      // Hash navigation supports local paths containing spaces or non-ASCII characters.
+      jQuery(document).on("mobileinit", function () {
+        jQuery.mobile.pushStateEnabled = false;
+      });
+    }
+  </script>
+  <script src="vendor/jquery.mobile-1.4.5.min.js"></script>
+  <style>
+    :root {
+      color-scheme: light;
+      --pine: #102f2b;
+      --ink: #19332d;
+      --muted: #4d6158;
+      --paper: #f6f3ea;
+      --surface: #fffdf7;
+      --border: #d9ddd1;
+      --gold: #b58444;
+      --display: "궁궐명조", "Noto Serif CJK KR", "Batang", serif;
+    }
+
+    @font-face {
+      font-family: "궁궐명조";
+      src: url("assets/palace-serif.woff") format("woff");
+      font-display: swap;
+      font-weight: 700;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    .ui-mobile body, .ui-page-theme-a {
+      background: var(--paper);
+      color: var(--ink);
+      text-shadow: none;
+      font-family: "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans CJK KR", sans-serif;
+      word-break: keep-all;
+      overflow-wrap: break-word;
+    }
+
+    .ui-page-theme-a .ui-header {
+      border: 0;
+      background: var(--pine);
+      color: white;
+      text-shadow: none;
+    }
+
+    .ui-page-theme-a .ui-header .ui-title {
+      padding: 1rem 0;
+      margin: 0 4.75rem;
+      overflow: visible;
+      font-size: 1rem;
+      font-weight: 700;
+      letter-spacing: -.025em;
+    }
+
+    .ui-page-theme-a .ui-header .ui-btn {
+      top: 50%;
+      transform: translateY(-50%);
+      left: max(.7rem, calc((100% - 1040px) / 2));
+      background: #235049;
+      border-color: #417068;
+      color: white;
+      text-shadow: none;
+    }
+
+    .ui-page-theme-a .ui-header .ui-btn-right {
+      left: auto;
+      right: .7rem;
+    }
+
+    .ui-mobile .ui-content.site-content {
+      width: min(100%, 1080px);
+      padding: clamp(.8rem, 2.6vw, 1.9rem);
+      margin: 0 auto;
+      overflow: visible;
+    }
+
+    .site-content.reading { max-width: 780px; }
+    .ui-page-theme-a a { color: #295e50; }
+    .ui-page-theme-a a:visited { color: #295e50; }
+    .ui-page-theme-a a:focus-visible, button:focus-visible, audio:focus-visible, video:focus-visible {
+      outline: 3px solid var(--gold);
+      outline-offset: 3px;
+    }
+
+    .hero {
+      position: relative;
+      isolation: isolate;
+      display: flex;
+      align-items: flex-end;
+      min-height: clamp(26rem, 51vw, 34rem);
+      overflow: hidden;
+      border-radius: .75rem;
+      background: #235049;
+      color: #fffaf0;
+    }
+
+    .hero > img, .hero::after {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: -1;
+    }
+
+    .hero > img { object-fit: cover; object-position: 52% 52%; }
+    .hero::after {
+      content: "";
+      background: linear-gradient(0deg, rgba(10, 30, 25, .94), rgba(10, 30, 25, .38) 53%, transparent 83%);
+    }
+
+    .hero-copy { padding: clamp(1.4rem, 5vw, 3.8rem); }
+    .hero-kicker {
+      display: inline-block;
+      border-bottom: 1px solid #e2ba7b;
+      padding-bottom: .35rem;
+      margin: 0 0 .55rem;
+      color: #ffe0a2;
+      font-weight: 700;
+      font-size: .88rem;
+    }
+
+    .hero h2 {
+      font-family: var(--display);
+      font-weight: 700;
+      font-size: clamp(4rem, 12vw, 7.1rem);
+      line-height: 1.15;
+      letter-spacing: -.07em;
+      margin: 0 0 .65rem;
+    }
+
+    .hero-copy > p:last-child {
+      max-width: 28rem;
+      font-size: clamp(1rem, 2vw, 1.12rem);
+      line-height: 1.6;
+      margin: 0;
+    }
+
+    .home-links { margin: 1.55rem 0 .4rem; }
+    .home-links h2, .page-heading h2, .track-copy h2 {
+      font-family: var(--display);
+      font-weight: 700;
+      font-size: clamp(1.65rem, 4vw, 2.45rem);
+      letter-spacing: -.055em;
+      line-height: 1.35;
+      margin: 0 0 .45rem;
+    }
+
+    .home-links h2 { font-size: 1.5rem; margin-bottom: .9rem; }
+    .home-links .ui-listview {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: .65rem;
+      margin: 0;
+      overflow: visible;
+      box-shadow: none;
+    }
+
+    .home-links .ui-listview > li { border-radius: .55rem; }
+    .home-links .ui-listview > li > .ui-btn {
+      min-height: 100%;
+      padding: .95rem .9rem;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: .55rem;
+      color: var(--ink);
+      text-shadow: none;
+      white-space: normal;
+    }
+
+    .home-links .ui-listview > li > .ui-btn:hover,
+    .home-links .ui-listview > li > .ui-btn:focus-visible {
+      background: #eef2e8;
+      border-color: #8caa98;
+    }
+
+    .menu-label { display: block; font-size: 1rem; }
+    .menu-detail {
+      display: block;
+      color: var(--muted);
+      font-size: .88rem;
+      font-weight: 400;
+      margin-top: .32rem;
+      line-height: 1.45;
+    }
+
+    .page-heading { margin: .6rem 0 1.2rem; }
+    .page-heading p, .track-copy p, .source-note { color: var(--muted); line-height: 1.65; }
+    .page-heading p { margin: .5rem 0 0; }
+    .intro-photo, .track-photo {
+      display: block;
+      width: 100%;
+      aspect-ratio: 2 / 1;
+      object-fit: cover;
+      background: #d8ded1;
+      border-radius: .6rem;
+    }
+
+    .site-content .ui-collapsible-set { box-shadow: none; }
+    .ui-page-theme-a .ui-collapsible .ui-collapsible-heading .ui-btn {
+      background: #e6ede1;
+      color: var(--ink);
+      border-color: var(--border);
+      text-shadow: none;
+      padding-top: .85rem;
+      padding-bottom: .85rem;
+    }
+
+    .ui-page-theme-a .ui-collapsible-content {
+      background: var(--surface);
+      border-color: var(--border);
+      color: var(--ink);
+      text-shadow: none;
+      line-height: 1.7;
+    }
+
+    .section-links { display: flex; flex-wrap: wrap; gap: .65rem; margin-top: 1.2rem; }
+    .site-content .ui-btn.action {
+      margin: 0;
+      background: var(--pine);
+      border: 1px solid var(--pine);
+      border-radius: .45rem;
+      color: #fff;
+      text-shadow: none;
+      white-space: normal;
+    }
+
+    .site-content .ui-btn.action:hover { background: #27554c; }
+    .ui-page-theme-a .gallery-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: clamp(.55rem, 2vw, 1.1rem);
+    }
+
+    .ui-page-theme-a .gallery-item {
+      display: block;
+      border-radius: .65rem;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink);
+      text-decoration: none;
+      font-weight: 700;
+    }
+
+    .gallery-image {
+      display: block;
+      aspect-ratio: 4 / 3;
+      overflow: hidden;
+      border-radius: .6rem .6rem 0 0;
+      background: #d8ded1;
+    }
+
+    .gallery-image img {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform 220ms ease, filter 220ms ease;
+    }
+
+    .gallery-item:focus-visible .gallery-image img { transform: scale(1.05); }
+    @media (hover: hover) {
+      .gallery-item:hover .gallery-image img { transform: scale(1.05); filter: saturate(1.15); }
+    }
+
+    .gallery-name { display: block; padding: .65rem .75rem; }
+
+    .ui-overlay-b { background: #081b17; }
+    .ui-page-theme-a .photo-popup {
+      width: min(calc(100vw - 30px), 860px);
+      padding: .7rem;
+      border: 1px solid var(--border);
+      border-radius: .7rem;
+      background: var(--surface);
+      color: var(--ink);
+      text-shadow: none;
+    }
+
+    .popup-heading {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: .65rem;
+      padding: 0 .1rem .65rem;
+    }
+
+    .popup-heading h3 { font-size: 1.2rem; margin: 0; }
+    .popup-heading .ui-btn {
+      flex: none;
+      width: auto;
+      min-width: 44px;
+      margin: 0;
+      min-height: 44px;
+      padding: .55rem .85rem;
+      border-radius: .4rem;
+      background: var(--pine);
+      color: white;
+      text-shadow: none;
+      font-size: .94rem;
+    }
+
+    .popup-photo {
+      display: block;
+      object-fit: contain;
+      width: 100%;
+      height: auto;
+      max-height: 60vh;
+      background: #e9ebe2;
+      border-radius: .35rem;
+    }
+
+    .credits { margin: 1.2rem 0 0; }
+    .credits li + li { margin-top: .3rem; }
+
+    .popup-credit { margin: .65rem .1rem .15rem; font-size: .83rem; line-height: 1.55; }
+    .ui-page-theme-a .ui-dialog-contain {
+      width: min(96%, 720px);
+      max-width: 720px;
+      margin-top: max(9px, 3vh);
+      background: var(--paper);
+      border: 0;
+      border-radius: .7rem;
+      overflow: hidden;
+    }
+
+    .media-section, .audio-player {
+      padding: clamp(.75rem, 3vw, 1.25rem);
+      margin: 0 0 1rem;
+      border: 1px solid var(--border);
+      border-radius: .65rem;
+      background: var(--surface);
+    }
+
+    .media-section h3 { margin: 0 0 .85rem; font-size: 1.04rem; }
+    .media-frame, .local-video {
+      display: block;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      border: 0;
+      border-radius: .4rem;
+      background: #142e28;
+    }
+
+    #palace-youtube[hidden],
+    #palace-youtube-file[hidden],
+    #palace-youtube-link[hidden] { display: none; }
+
+    .ui-page-theme-a .youtube-file-card {
+      display: grid;
+      place-items: center;
+      padding: .5rem;
+      background:
+        linear-gradient(rgba(12, 37, 31, .28), rgba(12, 37, 31, .70)),
+        url("assets/scene-04-hero.jpg") center 56% / cover;
+      color: white;
+      text-align: center;
+      text-decoration: none;
+    }
+
+    .ui-page-theme-a .youtube-file-card span {
+      padding: .72rem 1rem;
+      background: var(--pine);
+      border: 1px solid #6e8b7e;
+      border-radius: .45rem;
+    }
+
+    .ui-page-theme-a .youtube-file-card:hover span { background: #27554c; }
+
+    .media-audio { display: block; width: 100%; height: 54px; }
+    .source-note { font-size: .9rem; margin: .7rem 0 0; }
+    .track-copy { margin: 1.2rem 0 1rem; }
+    .track-copy p { margin: .5rem 0; }
+
+    .ui-page-theme-a .ui-footer {
+      padding: .9rem 1rem;
+      background: transparent;
+      border: 0;
+      color: var(--muted);
+      text-shadow: none;
+      text-align: center;
+      font-size: .88rem;
+    }
+
+    @media (min-width: 800px) {
+      .home-links .ui-listview { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+      .home-links .ui-listview > li > .ui-btn { padding: 1rem; }
+      .gallery-image { aspect-ratio: 16 / 10; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .gallery-image img { transition: none; }
+      .ui-page, .ui-popup-container { animation-duration: 1ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <div data-role="page" id="home">
+    <header data-role="header"><h1>경복궁 문화유산 탐방</h1></header>
+    <main class="ui-content site-content">
+      <section class="hero" aria-labelledby="hero-title">
+        <img src="assets/scene-04-hero.jpg" alt="" width="1680" height="1117" fetchpriority="high">
+        <div class="hero-copy">
+          <p class="hero-kicker">조선의 첫 법궁</p>
+          <h2 id="hero-title">경복궁</h2>
+          <p>광화문에서 향원정까지, 사진과 영상으로 궁궐을 둘러보세요.</p>
+        </div>
+      </section>
+
+      <nav class="home-links" aria-labelledby="menu-heading">
+        <h2 id="menu-heading">탐방 메뉴</h2>
+        <ul data-role="listview" data-inset="true" data-icon="false">
+          <li><a href="#intro" data-transition="slide"><span class="menu-label">궁궐 소개</span><span class="menu-detail">역사, 건축물, 관람 예절</span></a></li>
+          <li><a href="#movie" data-rel="dialog" data-transition="slide"><span class="menu-label">경복궁 영상</span><span class="menu-detail">별빛야행과 궁궐 산책</span></a></li>
+          <li><a href="#music1" data-transition="slide"><span class="menu-label">테마 음악</span><span class="menu-detail">궁궐에서 영감을 받은 두 곡</span></a></li>
+          <li><a href="#gallery" data-transition="slide"><span class="menu-label">사진 갤러리</span><span class="menu-detail">경복궁의 열두 장면</span></a></li>
+        </ul>
+      </nav>
+    </main>
+    <footer data-role="footer"><span>서울 종로구 · 경복궁</span></footer>
+  </div>
+
+  <div data-role="page" id="intro">
+    <header data-role="header">
+      <a href="#home" data-transition="slide" data-direction="reverse">홈</a>
+      <h1>궁궐 소개</h1>
+    </header>
+    <main class="ui-content site-content reading">
+      <div class="page-heading">
+        <h2>경복궁 이야기</h2>
+        <p>조선의 중심이었던 궁궐이 지나온 시간과 주요 건축물을 살펴보세요.</p>
+      </div>
+      <img class="intro-photo" src="assets/scene-02-hero.jpg" alt="넓은 조정 너머에 자리한 경복궁 근정전" loading="lazy">
+      <div data-role="collapsible-set" data-inset="true">
+        <section data-role="collapsible">
+          <h3>역사</h3>
+          <p>경복궁은 1395년 태조가 세운 조선의 법궁입니다. 한양의 중심에서 조선 왕조의 정치와 의례를 이끌었던 곳입니다. 1592년 임진왜란으로 소실되었다가 흥선대원군 주도로 1867년에 다시 지어졌습니다.</p>
+          <p><a href="https://royal.khs.go.kr/ROYAL/contents/R101010000.do" rel="noopener noreferrer" target="_blank">궁능유적본부 경복궁 소개</a></p>
+        </section>
+        <section data-role="collapsible">
+          <h3>건축물</h3>
+          <p><strong>광화문</strong>은 경복궁의 정문입니다. 광화문과 흥례문을 지나면 근정전으로 이어지는 중심 동선을 만납니다.</p>
+          <p><strong>근정전</strong>은 국가의 주요 의식이 열렸던 정전입니다. 전각 앞 조정에는 관리들이 서는 위치를 표시한 품계석이 놓여 있습니다.</p>
+          <p><strong>경회루</strong>는 연못 위에 세운 누각으로 연회에도 쓰였습니다. 북쪽의 <strong>향원정</strong>은 연못 가운데 섬에 세운 정자입니다.</p>
+        </section>
+        <section data-role="collapsible">
+          <h3>관람 예절</h3>
+          <p>문화유산을 만지거나 훼손하지 않고, 출입이 허용된 길로 이동합니다. 전각이나 좁은 통로에서는 다른 관람객의 이동에 방해가 되지 않도록 배려합니다.</p>
+          <p><a href="https://royal.khs.go.kr/ROYAL/contents/R702000000.do" rel="noopener noreferrer" target="_blank">공식 관람 시간 확인</a></p>
+        </section>
+      </div>
+      <nav class="section-links" aria-label="다음 탐방">
+        <a href="#gallery" data-role="button" class="action" data-transition="slide">사진 갤러리 보기</a>
+      </nav>
+    </main>
+  </div>
+
+  <div data-role="page" id="movie" data-close-btn="right" data-close-btn-text="닫기">
+    <header data-role="header"><h1>경복궁 영상</h1></header>
+    <main class="ui-content site-content">
+      <div class="page-heading"><h2>영상으로 만나는 경복궁</h2></div>
+      <section class="media-section">
+        <h3>경복궁 별빛야행 · 국가유산청 YouTube</h3>
+        <iframe id="palace-youtube" class="media-frame" src="about:blank"
+          data-video-src="https://www.youtube.com/embed/ItHgCMU200o?enablejsapi=1&amp;playsinline=1"
+          title="경복궁 별빛야행 영상" referrerpolicy="strict-origin-when-cross-origin"
+          allow="accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>
+        <a id="palace-youtube-file" class="media-frame youtube-file-card" hidden
+          href="https://www.youtube.com/watch?v=ItHgCMU200o" target="_blank" rel="noopener noreferrer" data-ajax="false">
+          <span>YouTube에서 영상 열기</span>
+        </a>
+        <p id="palace-youtube-link" class="source-note"><a href="https://www.youtube.com/watch?v=ItHgCMU200o" target="_blank" rel="noopener noreferrer">YouTube에서 영상 열기</a></p>
+      </section>
+      <section class="media-section">
+        <h3>경복궁 산책 · 사진 탐방 영상</h3>
+        <video class="local-video" controls playsinline preload="none" poster="assets/scene-01-hero.jpg">
+          <source src="assets/palace-tour.mp4" type="video/mp4">
+          <track src="data:text/vtt;charset=utf-8,WEBVTT%0A%0A00%3A00%3A00.400%20--%3E%2000%3A00%3A05.650%0A%EA%B4%91%ED%99%94%EB%AC%B8%20%C2%B7%20%EA%B2%BD%EB%B3%B5%EA%B6%81%EC%9D%98%20%EC%A0%95%EB%AC%B8%0A%0A00%3A00%3A06.400%20--%3E%2000%3A00%3A11.650%0A%EA%B7%BC%EC%A0%95%EC%A0%84%20%C2%B7%20%EC%A1%B0%EC%84%A0%20%EC%99%95%EC%8B%A4%EC%9D%98%20%EC%9D%98%EC%8B%9D%EC%9D%B4%20%EC%97%B4%EB%A6%B0%20%EC%A0%95%EC%A0%84%0A%0A00%3A00%3A12.400%20--%3E%2000%3A00%3A17.650%0A%EA%B2%BD%ED%9A%8C%EB%A3%A8%20%C2%B7%20%EC%97%B0%EB%AA%BB%20%EC%9C%84%EC%97%90%20%EC%84%B8%EC%9A%B4%20%EC%97%B0%ED%9A%8C%20%EA%B3%B5%EA%B0%84%0A%0A00%3A00%3A18.400%20--%3E%2000%3A00%3A23.650%0A%ED%96%A5%EC%9B%90%EC%A0%95%20%C2%B7%20%ED%96%A5%EC%9B%90%EC%A7%80%20%EA%B0%80%EC%9A%B4%EB%8D%B0%20%EC%84%AC%EC%97%90%20%EC%9E%90%EB%A6%AC%ED%95%9C%20%EC%A0%95%EC%9E%90%0A" kind="captions" srclang="ko" label="한국어" default>
+          <a href="assets/palace-tour.mp4" data-ajax="false">MP4 영상 열기</a>
+        </video>
+        <p class="source-note">광화문, 근정전, 경회루, 향원정을 사진으로 둘러보는 무음 영상입니다.</p>
+      </section>
+    </main>
+  </div>
+
+  <div data-role="page" id="music1">
+    <header data-role="header">
+      <a href="#home" data-transition="slide" data-direction="reverse">홈</a>
+      <h1>테마 음악</h1>
+    </header>
+    <main class="ui-content site-content reading">
+      <img class="track-photo" src="assets/scene-03-hero.jpg" alt="연못 건너편에 자리한 경회루" loading="lazy">
+      <div class="track-copy">
+        <h2>경회루의 물결</h2>
+        <p>연못 위로 번지는 물결을 떠올리며 만든 현악풍 창작 연주곡입니다.</p>
+      </div>
+      <section class="audio-player" aria-label="경회루의 물결 재생">
+        <audio class="media-audio" controls preload="metadata" aria-label="경회루의 물결">
+          <source src="assets/palace-melody-1.mp3" type="audio/mpeg">
+          <a href="assets/palace-melody-1.mp3" data-ajax="false">MP3 열기</a>
+        </audio>
+      </section>
+      <nav class="section-links" aria-label="음악 탐색">
+        <a href="#music2" data-role="button" class="action" data-transition="slide">다음 곡 · 향원정의 저녁</a>
+      </nav>
+    </main>
+  </div>
+
+  <div data-role="page" id="music2">
+    <header data-role="header">
+      <a href="#home" data-transition="slide" data-direction="reverse">홈</a>
+      <h1>테마 음악</h1>
+    </header>
+    <main class="ui-content site-content reading">
+      <img class="track-photo" src="assets/scene-04-hero.jpg" alt="향원지 가운데 섬에 세운 향원정" loading="lazy">
+      <div class="track-copy">
+        <h2>향원정의 저녁</h2>
+        <p>저녁 무렵의 향원지를 떠올리며 만든 관악풍 창작 연주곡입니다.</p>
+      </div>
+      <section class="audio-player" aria-label="향원정의 저녁 재생">
+        <audio class="media-audio" controls preload="metadata" aria-label="향원정의 저녁">
+          <source src="assets/palace-melody-2.mp3" type="audio/mpeg">
+          <a href="assets/palace-melody-2.mp3" data-ajax="false">MP3 열기</a>
+        </audio>
+      </section>
+      <nav class="section-links" aria-label="음악 탐색">
+        <a href="#music1" data-role="button" class="action" data-transition="slide" data-direction="reverse">이전 곡 · 경회루의 물결</a>
+      </nav>
+    </main>
+  </div>
+
+  <div data-role="page" id="gallery">
+    <header data-role="header">
+      <a href="#home" data-transition="slide" data-direction="reverse">홈</a>
+      <h1>사진 갤러리</h1>
+    </header>
+    <main class="ui-content site-content">
+      <div class="page-heading">
+        <h2>경복궁의 열두 장면</h2>
+        <p>사진을 누르면 큰 사진과 이름을 볼 수 있어요.</p>
+      </div>
+      <div class="gallery-grid" id="gallery-grid">
+        <a class="gallery-item" href="assets/scene-01.jpg" data-ajax="false" aria-haspopup="dialog"
+          data-credit="Pablin · CC BY-SA 3.0" data-original="assets/scene-01.jpg" data-width="640" data-height="450">
+          <span class="gallery-image"><img src="assets/scene-01-thumb.jpg" alt="경복궁 정문 광화문의 석축과 이층 문루" loading="lazy" decoding="async"></span>
+          <span class="gallery-name">광화문</span>
+        </a>
+        <a class="gallery-item" href="assets/scene-02.jpg" data-ajax="false" aria-haspopup="dialog"
+          data-credit="Blmtduddl · CC BY-SA 3.0" data-original="assets/scene-02.jpg" data-width="2048" data-height="1536">
+          <span class="gallery-image"><img src="assets/scene-02-thumb.jpg" alt="넓은 조정 너머에 자리한 경복궁 근정전" loading="lazy" decoding="async"></span>
+          <span class="gallery-name">근정전</span>
+        </a>
+        <a class="gallery-item" href="assets/scene-03.jpg" data-ajax="false" aria-haspopup="dialog"
+          data-credit="Robert (Picasa) · CC BY 3.0" data-original="assets/scene-03.jpg" data-width="1024" data-height="683">
+          <span class="gallery-image"><img src="assets/scene-03-thumb.jpg" alt="연못 건너편에 자리한 경회루와 물에 비친 누각" loading="lazy" decoding="async"></span>
+          <span class="gallery-name">경회루</span>
+        </a>
+        <a class="gallery-item" href="assets/scene-04.jpg" data-ajax="false" aria-haspopup="dialog"
+          data-credit="Don Ramey Logan · CC BY-SA 3.0" data-original="assets/scene-04.jpg" data-width="3008" data-height="2000">
+          <span class="gallery-image"><img src="assets/scene-04-thumb.jpg" alt="향원지 한가운데 자리한 향원정과 물에 비친 풍경" loading="lazy" decoding="async"></span>
+          <span class="gallery-name">향원정</span>
+        </a>
+        <a class="gallery-item" href="assets/scene-05.jpg" data-ajax="false" aria-haspopup="dialog"
+          data-credit="Don Ramey Logan · CC BY-SA 3.0" data-original="assets/scene-05.jpg" data-width="3008" data-height="2000">
+          <span class="gallery-image"><img src="assets/scene-05-thumb.jpg" alt="푸른 하늘 아래 흥례문의 지붕과 양옆으로 이어지는 행각" loading="lazy" decoding="async"></span>
+          <span class="gallery-name">흥례문</span>
+        </a>
+        <a class="gallery-item" href="assets/scene-06.jpg" data-ajax="false" aria-haspopup="dialog"
+          data-credit="Joon-Young Kim · CC BY-SA 3.0" data-original="assets/scene-06.jpg" data-width="2048" data-height="1536">
+          <span class="gallery-image"><img src="assets/scene-06-thumb.jpg" alt="근정전 앞마당으로 이어지는 근정문의 기둥과 지붕" loading="lazy" decoding="async"></span>
+          <span class="gallery-name">근정문</span>
+        </a>
+        <a class="gallery-item" href="assets/scene-07.jpg" data-ajax="false" aria-haspopup="dialog"
+          data-credit="elle_rigby · CC BY 2.0" data-original="assets/scene-07.jpg" data-width="2496" data-height="1664">
+          <span class="gallery-image"><img src="assets/scene-07-thumb.jpg" alt="사정전 내부에 놓인 의자와 뒤편에 펼쳐진 채색 병풍" loading="lazy" decoding="async"></span>
+          <span class="gallery-name">사정전</span>
+        </a>
+        <a class="gallery-item" href="assets/scene-08.jpg" data-ajax="false" aria-haspopup="dialog"
+          data-credit="Joon-Young Kim · CC BY-SA 3.0" data-original="assets/scene-08.jpg" data-width="2048" data-height="1536">
+          <span class="gallery-image"><img src="assets/scene-08-thumb.jpg" alt="돌계단과 기단 위에 세운 경복궁 강녕전" loading="lazy" decoding="async"></span>
+          <span class="gallery-name">강녕전</span>
+        </a>
+        <a class="gallery-item" href="assets/scene-09.jpg" data-ajax="false" aria-haspopup="dialog"
+          data-credit="Bobbie · CC BY 2.0" data-original="assets/scene-09.jpg" data-width="800" data-height="600">
+          <span class="gallery-image"><img src="assets/scene-09-thumb.jpg" alt="경복궁 교태전의 푸른 창호와 붉은 기둥" loading="lazy" decoding="async"></span>
+          <span class="gallery-name">교태전</span>
+        </a>
+        <a class="gallery-item" href="assets/scene-10.jpg" data-ajax="false" aria-haspopup="dialog"
+          data-credit="Stephen Mihalcik (Emeraldnabi) · CC BY 2.0" data-original="https://commons.wikimedia.org/wiki/File:Jibokjae1.jpg" data-width="960" data-height="684">
+          <span class="gallery-image"><img src="assets/scene-10-thumb.jpg" alt="경복궁 집옥재의 지붕과 장식이 있는 정면" loading="lazy" decoding="async"></span>
+          <span class="gallery-name">집옥재</span>
+        </a>
+        <a class="gallery-item" href="assets/scene-11.jpg" data-ajax="false" aria-haspopup="dialog"
+          data-credit="Frayed · 색 보정 Ismoon · CC BY-SA 2.0" data-original="https://commons.wikimedia.org/wiki/File:Seoul_Gyeongbokgung_Throne.jpg" data-width="1280" data-height="960">
+          <span class="gallery-image"><img src="assets/scene-11-thumb.jpg" alt="근정전 내부의 왕의 자리와 뒤편 일월오봉도" loading="lazy" decoding="async"></span>
+          <span class="gallery-name">근정전 어좌</span>
+        </a>
+        <a class="gallery-item" href="assets/scene-12.jpg" data-ajax="false" aria-haspopup="dialog"
+          data-credit="xmatt · CC BY 2.0" data-original="assets/scene-12.jpg" data-width="533" data-height="800">
+          <span class="gallery-image"><img src="assets/scene-12-thumb.jpg" alt="근정전 앞 조정에서 관직의 품계를 나타내는 돌표지" loading="lazy" decoding="async"></span>
+          <span class="gallery-name">품계석</span>
+        </a>
+      </div>
+      <div data-role="collapsible" class="credits">
+        <h3>사진 출처와 이용 조건</h3>
+        <ul>
+          <li><a href="https://commons.wikimedia.org/wiki/File:Gyeongbokgung-Gwanghwamun-01.jpg" target="_blank" rel="noopener noreferrer">광화문</a> · Pablin · <a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener noreferrer">CC BY-SA 3.0</a></li>
+          <li><a href="https://commons.wikimedia.org/wiki/File:Gyeongbokgung-GeunJeongJeon.jpg" target="_blank" rel="noopener noreferrer">근정전</a> · Blmtduddl · <a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener noreferrer">CC BY-SA 3.0</a></li>
+          <li><a href="https://commons.wikimedia.org/wiki/File:Seoul-Gyeongbokgung-Gyeonghoeru-02.jpg" target="_blank" rel="noopener noreferrer">경회루</a> · Robert (Picasa) · <a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener noreferrer">CC BY 3.0</a></li>
+          <li><a href="https://commons.wikimedia.org/wiki/File:Hyangwonjeong_photo_Don_Ramey_Logan.jpg" target="_blank" rel="noopener noreferrer">향원정</a> · Don Ramey Logan · <a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener noreferrer">CC BY-SA 3.0</a></li>
+          <li><a href="https://commons.wikimedia.org/wiki/File:Gyeongbokgung_Palace_Photo_Don_Ramey_Logan.jpg" target="_blank" rel="noopener noreferrer">흥례문</a> · Don Ramey Logan · <a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener noreferrer">CC BY-SA 3.0</a></li>
+          <li><a href="https://commons.wikimedia.org/wiki/File:Gyeongbokgung-KeunJeongMoon.JPG" target="_blank" rel="noopener noreferrer">근정문</a> · Joon-Young Kim · <a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener noreferrer">CC BY-SA 3.0</a></li>
+          <li><a href="https://commons.wikimedia.org/wiki/File:Korea-Gyeongbokgung-Sajeongjeon-01.jpg" target="_blank" rel="noopener noreferrer">사정전</a> · elle_rigby · <a href="https://creativecommons.org/licenses/by/2.0/" target="_blank" rel="noopener noreferrer">CC BY 2.0</a></li>
+          <li><a href="https://commons.wikimedia.org/wiki/File:Gyeongbokgung-KangRyeongJun.JPG" target="_blank" rel="noopener noreferrer">강녕전</a> · Joon-Young Kim · <a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener noreferrer">CC BY-SA 3.0</a></li>
+          <li><a href="https://commons.wikimedia.org/wiki/File:Korea-Gyeongbokgung-Gyotaejeon-01.jpg" target="_blank" rel="noopener noreferrer">교태전</a> · Bobbie · <a href="https://creativecommons.org/licenses/by/2.0/" target="_blank" rel="noopener noreferrer">CC BY 2.0</a></li>
+          <li><a href="https://commons.wikimedia.org/wiki/File:Jibokjae1.jpg" target="_blank" rel="noopener noreferrer">집옥재</a> · Stephen Mihalcik (Emeraldnabi) · <a href="https://creativecommons.org/licenses/by/2.0/" target="_blank" rel="noopener noreferrer">CC BY 2.0</a> (크기 조정)</li>
+          <li><a href="https://commons.wikimedia.org/wiki/File:Seoul_Gyeongbokgung_Throne.jpg" target="_blank" rel="noopener noreferrer">근정전 어좌</a> · Frayed · 색 보정 Ismoon · <a href="https://creativecommons.org/licenses/by-sa/2.0/" target="_blank" rel="noopener noreferrer">CC BY-SA 2.0</a> (크기 조정)</li>
+          <li><a href="https://commons.wikimedia.org/wiki/File:Korea-Gyeongbokgung-Pumgyeseok-01.jpg" target="_blank" rel="noopener noreferrer">품계석</a> · xmatt · <a href="https://creativecommons.org/licenses/by/2.0/" target="_blank" rel="noopener noreferrer">CC BY 2.0</a></li>
+        </ul>
+        <p class="source-note">사진 탐방 영상과 미리보기에는 위 사진의 일부를 크기 조정하거나 잘라 사용했습니다.</p>
+      </div>
+      <div data-role="popup" id="photo-popup" class="photo-popup" data-overlay-theme="b"
+        data-position-to="window" data-tolerance="8,15,8,15" data-corners="false"
+        role="dialog" aria-modal="true" aria-labelledby="photo-name">
+        <div class="popup-heading">
+          <h3 id="photo-name">경복궁 사진</h3>
+          <button type="button" id="photo-close" class="ui-btn">닫기</button>
+        </div>
+        <img class="popup-photo" id="photo-original" alt="">
+        <p class="popup-credit" id="photo-credit"></p>
+        <p class="popup-credit"><a id="photo-link" href="assets/" target="_blank" rel="noopener noreferrer" data-ajax="false">원본 JPG 열기</a></p>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    (function ($) {
+      "use strict";
+
+      $(document).on("pagebeforehide", "#movie, #music1, #music2", function () {
+        $(this).find("audio, video").each(function () {
+          this.pause();
+        });
+
+        $(this).find("iframe[data-video-src]").each(function () {
+          if (this.contentWindow) {
+            this.contentWindow.postMessage(
+              JSON.stringify({ event: "command", func: "pauseVideo", args: [] }),
+              "https://www.youtube.com"
+            );
+          }
+          this.src = "about:blank";
+        });
+      });
+
+      var youtube = document.getElementById("palace-youtube");
+      if (window.location.protocol === "file:") {
+        youtube.hidden = true;
+        document.getElementById("palace-youtube-link").hidden = true;
+        document.getElementById("palace-youtube-file").hidden = false;
+      } else {
+        $(document).on("pagebeforeshow", "#movie", function () {
+          if (youtube.getAttribute("src") === "about:blank") {
+            youtube.src = youtube.getAttribute("data-video-src");
+          }
+        });
+      }
+
+      var galleryTrigger;
+      var $popup = $("#photo-popup");
+      var $original = $("#photo-original");
+
+      $("#gallery-grid").on("click", ".gallery-item", function (event) {
+        event.preventDefault();
+        galleryTrigger = this;
+        var $item = $(this);
+        var original = $item.attr("href");
+
+        $("#photo-name").text($item.find(".gallery-name").text());
+        $("#photo-credit").text($item.attr("data-credit"));
+        $("#photo-link").attr("href", $item.attr("data-original"));
+        $original.attr({
+          alt: $item.find("img").attr("alt"),
+          width: $item.attr("data-width"),
+          height: $item.attr("data-height")
+        });
+        $original.attr("src", original);
+        $popup.popup("open");
+      });
+
+      $original.on("load", function () {
+        if ($popup.closest(".ui-popup-active").length) {
+          $popup.popup("reposition", { positionTo: "window" });
+        }
+      });
+
+      $("#photo-close").on("click", function () {
+        $popup.popup("close");
+      });
+
+      $popup.on("popupafteropen", function () {
+        document.getElementById("photo-close").focus();
+      });
+
+      $popup.on("popupafterclose", function () {
+        $original.removeAttr("src");
+        if (galleryTrigger && $("#gallery").hasClass("ui-page-active")) {
+          galleryTrigger.focus();
+        }
+        galleryTrigger = null;
+      });
+    })(jQuery);
+  </script>
+</body>
+</html>
